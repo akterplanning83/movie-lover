@@ -23,7 +23,6 @@ jobs:
           node-version: 20
 
       - name: Run the bot
-        working-directory: movie-trailer-bot
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           BLOGGER_BLOG_ID: ${{ secrets.BLOGGER_BLOG_ID }}
@@ -34,9 +33,10 @@ jobs:
 
       - name: Save posted list (state)
         # posted.json bodle gele sudhu tokhon commit hobe.
+        # state/posted.json na thakle (kono notun post hoy ni) git add fail korbe na.
         run: |
           git config user.name "trailer-bot"
           git config user.email "trailer-bot@users.noreply.github.com"
-          git add movie-trailer-bot/state/posted.json
+          if [ -f state/posted.json ]; then git add state/posted.json; fi
           git diff --cached --quiet || git commit -m "bot: mark posted trailers [skip ci]"
           git push
